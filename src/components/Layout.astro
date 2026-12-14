@@ -7,8 +7,9 @@ interface Props {
 const { lang, project = false } = Astro.props;
 const cv = resume(lang);
 const ru = lang === 'ru';
-const home = ru ? 'index.html' : 'en.html';
-const other = project ? (ru ? 'mc-detra-en.html' : 'mc-detra.html') : ru ? 'en.html' : 'index.html';
+const home = ru ? 'ru.html' : 'index.html';
+const other = project ? (ru ? 'mc-detra.html' : 'mc-detra-ru.html') : ru ? 'index.html' : 'ru.html';
+const canonical = project ? (ru ? 'mc-detra-ru.html' : 'mc-detra.html') : ru ? 'ru.html' : '/';
 const prefix = project ? home : '';
 const title = project ? 'MC-DeTra' : cv.role;
 const pdf = (import.meta.env.DEV ? './dist/' : '') + 'Vladislav-Diuzhev-' + lang + '.pdf';
@@ -24,6 +25,7 @@ const pdf = (import.meta.env.DEV ? './dist/' : '') + 'Vladislav-Diuzhev-' + lang
       name="description"
       content={project ? 'MC-DeTra · Vladislav Diuzhev, Dmitry Yudin · AIST 2026' : cv.bio}
     />
+    <link rel="canonical" href={new URL(canonical, Astro.site)} />
     <link rel="alternate" hreflang={ru ? 'en' : 'ru'} href={new URL(other, Astro.site)} />
     <link rel="icon" href="./mark.svg" type="image/svg+xml" />
     <script is:inline>
@@ -39,7 +41,6 @@ const pdf = (import.meta.env.DEV ? './dist/' : '') + 'Vladislav-Diuzhev-' + lang
           document
             .querySelector('#theme')
             ?.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
-          document.dispatchEvent(new Event('themechange'));
         }
         apply();
         preference.addEventListener('change', apply);

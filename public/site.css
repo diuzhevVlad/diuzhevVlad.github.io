@@ -19,10 +19,9 @@
 }
 :root {
   --ink: #191a1c;
-  --paper: #fafaf8;
+  --paper: #fff;
   --body: #47494b;
   --link: #b63708;
-  --dots: #142029;
   --muted: #595c61;
   --line: #dbdcd9;
   --orange: #f4470d;
@@ -55,8 +54,6 @@ header,
 nav,
 .identity,
 .contacts,
-figcaption,
-label,
 footer {
   display: flex;
   align-items: center;
@@ -93,8 +90,7 @@ nav {
   padding: 44px 0 58px;
 }
 .eyebrow,
-small,
-figcaption {
+small {
   font: 13px/1.4 var(--mono);
   color: var(--muted);
 }
@@ -160,48 +156,15 @@ h1 {
 .email:hover {
   background: var(--link);
 }
-figure {
-  position: relative;
-}
-canvas {
+figure img {
   display: block;
   width: 100%;
   height: auto;
 }
-figcaption {
-  justify-content: space-between;
-  padding: 10px 12px 0;
-  letter-spacing: -0.25px;
-}
-label {
-  gap: 9px;
-  min-height: 40px;
-  cursor: pointer;
-  color: var(--ink);
-}
-input {
-  appearance: none;
-  cursor: pointer;
-  width: 31px;
-  height: 18px;
-  border-radius: 100px;
-  margin: 0;
-  padding: 3px;
-  background: #a4a4a3;
-}
-input:checked {
-  background: var(--orange);
-}
-input:before {
-  content: '';
-  display: block;
-  width: 12px;
-  height: 12px;
-  background: white;
-  border-radius: 50%;
-}
-input:checked:before {
-  margin-left: auto;
+/* Blend the white background into the page while keeping the orange paths. */
+[data-theme='dark'] figure img {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
 }
 section {
   padding: 42px 0 58px;
@@ -281,7 +244,6 @@ footer a:last-child {
   --muted: #b3b7bd;
   --body: #d1d4d6;
   --orange: #ff6939;
-  --dots: #dce4ef;
   --link: #ff895e;
 }
 .print-only,
@@ -348,9 +310,6 @@ footer a:last-child {
 }
 h1 {
   max-width: 7em;
-}
-canvas {
-  color: var(--dots);
 }
 summary strong {
   padding-right: 16px;
@@ -424,10 +383,6 @@ summary strong {
   .intro p {
     max-width: 90%;
   }
-  figcaption {
-    font-size: 12px;
-    padding: 4px 0;
-  }
   .entry {
     grid-template-columns: 27% 1fr;
   }
@@ -491,9 +446,6 @@ summary strong {
   .contacts .email {
     padding: 0 13px;
     gap: 6px;
-  }
-  figcaption {
-    font-size: 11px;
   }
   .stack {
     font-size: 13px;
@@ -562,9 +514,5 @@ summary strong {
   }
   .contacts {
     flex-wrap: wrap;
-  }
-  figcaption {
-    flex-wrap: wrap;
-    font-size: 10px;
   }
 }

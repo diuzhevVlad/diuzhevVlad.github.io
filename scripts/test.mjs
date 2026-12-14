@@ -8,7 +8,7 @@ const browser = await chromium.launch({
 });
 const server = await preview({ server: { host: '127.0.0.1', port: 0 } });
 try {
-  const page = await browser.newPage({ colorScheme: 'light' });
+  const page = await browser.newPage({ colorScheme: 'dark', locale: 'ru-RU' });
   page.setDefaultTimeout(5000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -16,23 +16,33 @@ try {
     if (r.status() >= 400) errors.push(r.url());
   });
   await page.goto('http://127.0.0.1:' + server.port + '/');
-  for (const lang of ['ru', 'en']) {
+  const theme = () => page.locator('html').getAttribute('data-theme');
+  assert.equal(await theme(), 'dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.waitForSelector('html[data-theme="light"]');
+  const scene = page.locator('figure img');
+  await scene.evaluate((img) => img.decode());
+  assert((await scene.evaluate((img) => img.currentSrc)).endsWith('/junction.gif'));
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
+  await page.waitForFunction(() =>
+    document.querySelector('figure img').currentSrc.endsWith('/junction.png'),
+  );
+  await scene.evaluate((img) => img.decode());
+  await page.emulateMedia({ reducedMotion: 'no-preference', colorScheme: 'light' });
+  for (const lang of ['en', 'ru']) {
     assert.equal(await page.locator('html').getAttribute('lang'), lang);
     assert.equal(
       await page.locator('html').getAttribute('data-theme'),
-      lang === 'ru' ? 'light' : 'dark',
+      lang === 'en' ? 'light' : 'dark',
     );
     await page.locator('#theme').click();
     assert.equal(
       await page.locator('html').getAttribute('data-theme'),
-      lang === 'ru' ? 'dark' : 'light',
+      lang === 'en' ? 'dark' : 'light',
     );
     assert(await page.locator('.portrait img').evaluate((img) => img.naturalWidth > 0));
     assert.equal(await page.locator('.affiliations').textContent(), 'MIRAI · MIPT');
-    const canvas = page.locator('canvas');
-    const before = await canvas.screenshot();
-    await page.locator('#remove-cars').check();
-    assert(!before.equals(await canvas.screenshot()));
+    assert.equal(await page.locator('#remove-cars').count(), 0);
     for (const row of await page.locator('summary').all()) await row.click();
     assert.equal(await page.locator('details[open]').count(), 3);
     await checkLayout();
@@ -43,9 +53,15 @@ try {
     if (lang === 'ru') assert(pdf.equals(await readFile('dist/assets/pdf/VladislavDiuzhev_resume.pdf')));
     await page.locator('#research .links a').first().click();
     await page.waitForSelector('.study');
+    assert.equal(await page.locator('html').getAttribute('lang'), lang);
+    await page.locator('#language').click();
+    await page.waitForSelector('html[lang="' + (lang === 'ru' ? 'en' : 'ru') + '"] .study');
+    await page.locator('#language').click();
+    await page.waitForSelector('html[lang="' + lang + '"] .study');
     await checkLayout();
     await page.locator('.study > a').first().click();
     await page.waitForSelector('#research');
+    assert.equal(await page.locator('html').getAttribute('lang'), lang);
     await page.locator('#language').click();
     await page.waitForURL(/#research$/);
     await page.waitForSelector('html[lang="' + (lang === 'ru' ? 'en' : 'ru') + '"]');

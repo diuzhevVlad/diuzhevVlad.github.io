@@ -3,14 +3,14 @@ import Layout from '../components/Layout.astro';
 import { paper } from '../data/resume';
 
 export function getStaticPaths() {
-  return ['mc-detra', 'mc-detra-en'].map((project) => ({ params: { project } }));
+  return ['mc-detra', 'mc-detra-ru', 'mc-detra-en'].map((project) => ({ params: { project } }));
 }
-const ru = Astro.params.project === 'mc-detra';
+const ru = Astro.params.project === 'mc-detra-ru';
 ---
 
 <Layout lang={ru ? 'ru' : 'en'} project>
   <article class="study">
-    <a href={ru ? 'index.html#research' : 'en.html#research'}>← {ru ? 'Исследования' : 'Research'}</a>
+    <a href={ru ? 'ru.html#research' : 'index.html#research'}>← {ru ? 'Исследования' : 'Research'}</a>
     <h1>MC-DeTra</h1>
     <p lang="en">{paper.title}</p>
     <small>

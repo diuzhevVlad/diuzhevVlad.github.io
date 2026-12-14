@@ -7,7 +7,7 @@ interface Props {
 const { lang } = Astro.props;
 const ru = lang === 'ru';
 const cv = resume(lang);
-const article = ru ? 'mc-detra.html' : 'mc-detra-en.html';
+const article = ru ? 'mc-detra-ru.html' : 'mc-detra.html';
 ---
 
 <Layout lang={lang}>
@@ -41,25 +41,18 @@ const article = ru ? 'mc-detra.html' : 'mc-detra-en.html';
       </div>
     </div>
     <figure>
-      <canvas
-        width="1800"
-        height="1320"
-        role="img"
-        aria-label={
-          ru
-            ? 'Модель перекрёстка в виде облака точек. Машины выделены оранжевым.'
-            : 'Simulated point cloud of a junction with cars shown in orange.'
-        }
-      ></canvas>
-      <figcaption>
-        <span>{ru ? 'Лидарная карта · демо' : 'LiDAR map · demo'}</span>
-        <label>
-          <input id="remove-cars" type="checkbox" role="switch" />
-          {ru ? 'Убрать машины' : 'Hide cars'}
-        </label>
-      </figcaption>
+      <picture>
+        <source media="(prefers-reduced-motion: reduce), print" srcset="./junction.png" />
+        <img
+          src="./junction.gif"
+          width="780"
+          height="572"
+          alt={ru
+            ? 'Модель перекрёстка в виде облака точек. Оранжевым показаны автомобили и их траектории.'
+            : 'Simulated LiDAR point cloud of an intersection with vehicles and their paths in orange.'}
+        />
+      </picture>
     </figure>
-    <script is:inline src="./map.js" defer></script>
   </div>
   <section id="projects">
     <h2>{ru ? 'Избранные проекты' : 'Selected projects'}</h2>

@@ -8,7 +8,7 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage();
   await page.emulateMedia({ media: 'print' });
-  for (const file of ['index.html', 'en.html']) {
+  for (const file of ['index.html', 'ru.html']) {
     await page.goto(new URL(file, dist).href);
     await page.evaluate(async () => {
       for (const entry of document.querySelectorAll('details')) entry.open = true;
@@ -18,7 +18,7 @@ try {
     await page.pdf({ path: 'dist/' + name, preferCSSPageSize: true, tagged: true });
     console.log('Created ' + name);
     // Keep existing links to the Russian CV working.
-    if (file === 'index.html') {
+    if (file === 'ru.html') {
       await mkdir('dist/assets/pdf', { recursive: true });
       await copyFile('dist/' + name, 'dist/assets/pdf/VladislavDiuzhev_resume.pdf');
     }
