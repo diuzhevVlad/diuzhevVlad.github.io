@@ -105,7 +105,7 @@ function createScene() {
   const TAU = Math.PI * 2;
   const gray = '#292929',
     ink = '#182431',
-    orange = '#fa480c';
+    accent = '#007f79';
   const unit = (n) => Math.min(1, Math.max(0, n));
   // Coordinates in metres relative to the sensor. X is forward, Y is right.
   const project = (x, y, z = 0) => [284 + 11.2 * x + 12.1 * y, 267 - 9 * x + 8.33 * y - 11 * z];
@@ -280,7 +280,7 @@ function createScene() {
     for (let k = 1; k <= 13; k++) {
       const [x, y, angle] = path(k * 0.125);
       const p = [x + 2.35 * Math.cos(angle), y + 2.35 * Math.sin(angle), 0.1];
-      spot(p, 2.1 - 0.055 * k, orange, confidence * alpha * fade(...project(...p)) * (1 - 0.043 * k));
+      spot(p, 2.1 - 0.055 * k, accent, confidence * alpha * fade(...project(...p)) * (1 - 0.043 * k));
     }
     const corners = (z) =>
       [
@@ -325,7 +325,7 @@ function createScene() {
         [2.2, 0.94, 0.94],
         [-2.22, 0.94, 0.94],
       ],
-      '#b2320c',
+      '#005751',
     );
     face(
       [
@@ -334,9 +334,9 @@ function createScene() {
         [-2.22, 0.96, 0.94],
         [-2.22, -0.92, 0.94],
       ],
-      '#dd3904',
+      '#006c65',
     );
-    face(level(body, 0.93), orange);
+    face(level(body, 0.93), accent);
     face(
       [
         [-1.9, -0.9, 0.94],
@@ -360,7 +360,7 @@ function createScene() {
         [-0.34, 0.9, 0.93],
         [-0.34, 0.74, 1.6],
       ],
-      orange,
+      accent,
       1.7,
       1,
     );
@@ -373,7 +373,7 @@ function createScene() {
       ],
       ink,
     );
-    face(level(roof, 1.6), '#ff6022');
+    face(level(roof, 1.6), '#19978e');
     for (const y of [-0.86, 0.42])
       stroke(
         [
@@ -390,7 +390,7 @@ function createScene() {
     }
     spot([0, 0, 1.82], 6, ink, 1);
     spot([0, 0, 1.96], 4.6, '#fff', 1);
-    spot([0, 0, 2], 2.65, orange, 1);
+    spot([0, 0, 2], 2.65, accent, 1);
   }
   // Constant-radius turn from the outer lane into a side street.
   function turn(s, crossing) {
@@ -447,7 +447,7 @@ function createScene() {
     }
     const { tracks, points } = scan(vehicles, street);
     for (const { path, hits } of tracks) if (hits >= 4) detection(path, unit(hits / 28));
-    ctx.fillStyle = orange;
+    ctx.fillStyle = accent;
     for (const [x, y, z, car] of points) {
       const [u, v] = project(x, y, z);
       const size = car ? 1.48 : 1.28;

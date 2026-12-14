@@ -18,13 +18,16 @@
   box-sizing: border-box;
 }
 :root {
-  --ink: #191a1c;
+  color-scheme: light;
+  --ink: #102423;
   --paper: #fff;
   --body: #47494b;
-  --link: #b63708;
+  --accent: #007f79;
   --muted: #595c61;
   --line: #dbdcd9;
-  --orange: #f4470d;
+  --pdf-border: #bebebb;
+  --button: var(--ink);
+  --button-text: var(--paper);
   --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 }
 body {
@@ -44,10 +47,10 @@ a {
 }
 a:hover,
 summary:hover strong {
-  color: var(--link);
+  color: var(--accent);
 }
 :focus-visible {
-  outline: 2px solid #bc3500;
+  outline: 2px solid var(--accent);
   outline-offset: 5px;
 }
 header,
@@ -76,7 +79,7 @@ nav {
   letter-spacing: -0.7px;
 }
 .pdf {
-  border: 1px solid #bebebb;
+  border: 1px solid var(--pdf-border);
   border-radius: 6px;
   padding: 8px 15px;
 }
@@ -141,11 +144,11 @@ h1 {
 .contacts a:after {
   content: '↗';
   font: 17px Arial;
-  color: #7a7b7f;
+  color: var(--accent);
 }
 .contacts .email {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--button);
+  color: var(--button-text);
   padding: 2px 18px;
   border-radius: 6px;
   gap: 12px;
@@ -153,8 +156,9 @@ h1 {
 .contacts .email:after {
   color: inherit;
 }
-.email:hover {
-  background: var(--link);
+.contacts .email:hover {
+  background: var(--accent);
+  color: var(--paper);
 }
 figcaption {
   display: flex;
@@ -178,14 +182,14 @@ figcaption span::before {
 }
 figcaption .returns::before {
   border: none;
-  background: var(--orange);
+  background: var(--accent);
   border-radius: 50%;
 }
 figcaption .forecast::before {
   width: 19px;
   height: 0;
   border: none;
-  border-bottom: 3px dotted var(--orange);
+  border-bottom: 3px dotted var(--accent);
 }
 @media (max-width: 470px) {
   figcaption {
@@ -201,9 +205,9 @@ figure img {
   width: 100%;
   height: auto;
 }
-/* Blend the white background into the page while keeping the orange paths. */
+/* Invert the gray map and shift petrol returns toward mint on charcoal. */
 [data-theme='dark'] figure img {
-  filter: invert(1) hue-rotate(180deg);
+  filter: invert(1) hue-rotate(172deg) brightness(1.05);
   mix-blend-mode: screen;
 }
 section {
@@ -241,7 +245,7 @@ summary:after {
 }
 details[open] summary:after {
   content: '−';
-  color: var(--orange);
+  color: var(--accent);
 }
 strong {
   font-size: clamp(19px, 1.8vw, 24px);
@@ -249,7 +253,7 @@ strong {
   letter-spacing: -0.034em;
 }
 summary small:first-child {
-  color: var(--link);
+  color: var(--accent);
   font-size: 15px;
 }
 details p {
@@ -278,13 +282,15 @@ footer a:last-child {
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #141619;
-  --ink: #f7f6f3;
-  --line: #35383b;
-  --muted: #b3b7bd;
-  --body: #d1d4d6;
-  --orange: #ff6939;
-  --link: #ff895e;
+  --paper: #090a0b;
+  --ink: #f2f1ee;
+  --line: #2d2e2e;
+  --muted: #aaa9a8;
+  --body: #c2c1be;
+  --accent: #3ec7ae;
+  --pdf-border: var(--line);
+  --button: #242827;
+  --button-text: #f0f6f5;
 }
 .print-only,
 .sun,
@@ -321,7 +327,7 @@ footer a:last-child {
   border: none;
 }
 #theme:hover {
-  color: var(--link);
+  color: var(--accent);
 }
 #theme svg {
   width: 21px;

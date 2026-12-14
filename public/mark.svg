@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 76 44" fill="#fa4b13" aria-label="VD">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 76 44" fill="currentColor" aria-label="VD">
+  <style>svg { color: #007f79 } @media (prefers-color-scheme: dark) { svg { color: #3ec7ae } }</style>
   <defs>
     <g id="arm">
       <circle cx="3" cy="5" r="2.3"/><circle cx="8" cy="5" r="1.85"/>
@@ -22,7 +23,7 @@
   <circle cx="19" cy="35" r="2.2"/><circle cx="16.5" cy="39.7" r="2"/><circle cx="21.5" cy="39.7" r="2.2"/>
   <g transform="translate(4 0)">
   <use xlink:href="#bowl"/><use xlink:href="#bowl" transform="translate(0 44) scale(1 -1)"/>
-  <g stroke="#fa4b13" stroke-width="4.2" stroke-linecap="round" stroke-dasharray="0 4.55" fill="none">
+  <g stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-dasharray="0 4.55" fill="none">
     <path d="M42 19.7v5M47 19.7v5M63.3 17.45v9.7M68.6 19.7v5"/>
   </g>
   </g>

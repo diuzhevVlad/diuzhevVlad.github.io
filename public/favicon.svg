@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#f44912" aria-label="VD">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#007f79" aria-label="VD">
+  <style>@media (prefers-color-scheme: dark) { svg { fill: #3ec7ae } }</style>
   <g id="v">
     <circle cx="2" cy="7" r="1.9"/>
     <circle cx="3.375" cy="11.5" r="1.9"/>
