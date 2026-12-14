@@ -102,16 +102,8 @@ export function resume(lang: Language) {
         dates: t('Дек 2023 — июн 2024', 'Dec 2023 – Jun 2024'),
         title: t('Бриз · Инженер-разработчик', 'Briz · Robotics Engineer'),
         text: t(
-          'Разрабатывал контроллер и планировщик движения для автономного БПЛА.',
-          'I developed flight control and motion planning software for autonomous UAVs.',
-        ),
-      },
-      {
-        dates: t('Ноя 2022 — янв 2023', 'Nov 2022 – Jan 2023'),
-        title: t('Геоскан · Стажёр по компьютерному зрению', 'Geoscan · Computer Vision Intern'),
-        text: t(
-          'Разрабатывал ПО для оценки урожайности и поиска проблемных участков на аэроснимках полей.',
-          'I developed software to estimate crop yields and identify problem areas in aerial imagery.',
+          'Разрабатывал контроллер и планировщик движения для автономных БПЛА гражданского назначения.',
+          'I developed flight control and motion planning software for autonomous civilian UAVs.',
         ),
       },
     ],
