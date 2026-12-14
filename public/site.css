@@ -174,9 +174,10 @@ figcaption span::before {
   content: '';
   width: 11px;
   height: 11px;
-  border: 1.5px solid var(--orange);
+  border: 1.5px solid var(--muted);
 }
-figcaption .ego::before {
+figcaption .returns::before {
+  border: none;
   background: var(--orange);
   border-radius: 50%;
 }
@@ -454,8 +455,8 @@ summary strong {
     padding: 6px 9px;
   }
   .identity img {
-    width: 32px;
-    height: 32px;
+    width: 48px;
+    height: auto;
   }
   .tools {
     gap: 4px;
@@ -544,8 +545,7 @@ summary strong {
     font-size: 12px;
   }
   .identity img {
-    width: 26px;
-    height: 26px;
+    width: 40px;
   }
   .tools .pdf span {
     display: none;

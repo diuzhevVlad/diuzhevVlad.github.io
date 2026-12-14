@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#f44912" aria-label="VD">
+  <g fill="none" stroke="#f44912" stroke-linecap="round" stroke-width="3.8">
+    <path stroke-dasharray="0 4.705" d="M2 7 7.5 25 13 7"/>
+    <path stroke-dasharray="0 4.5" d="M19 7V25"/>
+    <path stroke-dasharray="0 4.61" d="M19 7H21A9 9 0 0 1 21 25H19"/>
+  </g>
+</svg>

@@ -49,12 +49,12 @@ const article = ru ? 'mc-detra-ru.html' : 'mc-detra.html';
           width="780"
           height="572"
           alt={ru
-            ? 'Вид с автомобиля в симуляции лидара. Рамки выделяют другие машины, пунктир показывает прогноз их движения.'
-            : 'Simulated LiDAR scan from the moving car. Boxes mark nearby vehicles and dotted lines show predicted paths.'}
+            ? 'Симуляция лидара на серой карте. Оранжевые точки отмечают видимые датчику поверхности. Рамки показывают габариты машин, пунктир — прогноз движения.'
+            : 'Simulated LiDAR scan on a gray map. Orange points mark surfaces visible to the sensor. Boxes show vehicle extents and dotted lines show predicted paths.'}
         />
       </picture>
       <figcaption>
-        <span class="ego">{ru ? 'Наш автомобиль' : 'Ego vehicle'}</span>
+        <span class="returns">{ru ? 'Точки лидара' : 'LiDAR returns'}</span>
         <span>{ru ? 'Объекты' : 'Detections'}</span>
         <span class="forecast">{ru ? 'Прогноз' : 'Forecast'}</span>
       </figcaption>

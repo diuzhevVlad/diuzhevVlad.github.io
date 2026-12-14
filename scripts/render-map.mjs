@@ -103,7 +103,8 @@ function createScene() {
   const ctx = canvas.getContext('2d', { alpha: false });
   ctx.scale(1.3, 1.3);
   const TAU = Math.PI * 2;
-  const ink = '#182431',
+  const gray = '#292929',
+    ink = '#182431',
     orange = '#fa480c';
   const unit = (n) => Math.min(1, Math.max(0, n));
   // Coordinates in metres relative to the sensor. X is forward, Y is right.
@@ -129,6 +130,7 @@ function createScene() {
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   // A repeatable 30 m section of street. Keep points fixed in the world.
   const map = [];
+  const buildings = [];
   function sample(x, y, z, alpha = 1, size = 1.15) {
     map.push([
       x + (random() - 0.5) * 0.11,
@@ -152,6 +154,7 @@ function createScene() {
     }
     for (const x of [-14, -6, 5.6]) {
       const y = kerb + side * 1.35;
+      buildings.push([x, y, 0.25, 0.25, 4.6]);
       for (let i = 0; i < 190; i++) sample(x, y, random() * 4.6, 0.9);
       for (let i = 0; i < 700; i++) {
         const a = random() * TAU,
@@ -167,6 +170,7 @@ function createScene() {
       [0.65, 6.7, 6.8],
     ]) {
       const y = kerb + side * (3.25 + random());
+      buildings.push([x + w / 2, y + side * 2.5, w, 5, h]);
       for (let i = 0; i < 3700; i++) {
         const front = i % 4 !== 0;
         const u = random() * (front ? w : 5);
@@ -187,31 +191,100 @@ function createScene() {
       for (let i = 0; i < 65; i++) sample(x + random() * 1.7, y + random() * 0.42, 0, 0.46, 1);
   }
 
-  // Local car geometry and a repeatable point sample of the body.
-  const returns = [];
-  for (let i = 0; i < 1330; i++) {
-    const x = random() * 4.35 - 2.175;
-    const height = 0.83 + 0.74 * unit((1.78 - Math.abs(x + 0.15)) * 1.5);
-    const side = i % 3 !== 0;
-    const z = side ? random() * height : height;
-    if (side && z > 0.94 && z < 1.43 && Math.abs(x) > 0.1) continue;
-    const y =
-      (side ? (random() < 0.5 ? 1 : -1) : 2 * random() - 1) * (0.94 - 0.2 * Math.max(0, z - 0.85));
-    returns.push([x, y, z, 0.45 + 0.55 * random()]);
+  // Distances along a ray in the horizontal plane. Clip against the vertical
+  // span of each solid separately for each laser elevation.
+  const height = 2;
+  const bins = 960;
+  const channels = [
+    2.8, 3.35, 3.95, 4.6, 5.4, 6.4, 7.6, 9, 10.65, 12.6, 15, 18, 22, 28, 36, 48, 70, 100,
+  ];
+  const directions = Array.from({ length: bins }, (_, i) => [
+    Math.cos((i * TAU) / bins),
+    Math.sin((i * TAU) / bins),
+  ]);
+
+  function solid(x, y, angle, length, width, base, top, owner = null) {
+    const c = Math.cos(angle),
+      s = Math.sin(angle);
+    return { c, s, u: x * c + y * s, v: -x * s + y * c, l: length / 2, w: width / 2, base, top, owner };
+  }
+
+  function scan(vehicles, street) {
+    const solids = [...street];
+    const tracks = vehicles.map((path) => ({ path, hits: 0 }));
+    for (const track of tracks) {
+      const [x, y, a] = track.path(0);
+      // The chassis and narrower cabin are opaque, including their roofs.
+      solids.push(solid(x, y, a, 4.35, 1.88, 0.12, 0.87, track));
+      solids.push(
+        solid(x - 0.23 * Math.cos(a), y - 0.23 * Math.sin(a), a, 2.38, 1.64, 0.87, 1.57, track),
+      );
+    }
+    const points = [];
+    const rays = [];
+    for (let i = 0; i < bins; i++) {
+      const [dx, dy] = directions[i];
+      const ranges = channels.slice();
+      const nearest = new Array(channels.length).fill(null);
+      for (const box of solids) {
+        const du = dx * box.c + dy * box.s || 1e-12;
+        const dv = dy * box.c - dx * box.s || 1e-12;
+        const u0 = (box.u - box.l) / du,
+          u1 = (box.u + box.l) / du;
+        const v0 = (box.v - box.w) / dv,
+          v1 = (box.v + box.w) / dv;
+        const enter = Math.max(0, Math.min(u0, u1), Math.min(v0, v1));
+        const exit = Math.min(Math.max(u0, u1), Math.max(v0, v1));
+        if (enter > exit || enter > 23) continue;
+        // z(r) = height * (1 - r / groundRange). A beam may clear
+        // a nearer roof and strike a different object farther away.
+        for (let k = 0; k < channels.length; k++) {
+          const r = Math.max(enter, channels[k] * (1 - box.top / height));
+          if (r >= ranges[k] || r > exit || r > channels[k] * (1 - box.base / height)) continue;
+          ranges[k] = r;
+          nearest[k] = box;
+        }
+      }
+      for (let k = 0; k < channels.length; k++) {
+        const r = ranges[k],
+          box = nearest[k];
+        if (r > 23) continue;
+        const car = box?.owner;
+        if (car) {
+          // Fewer azimuth samples at close range keep individual returns legible.
+          if (i % Math.max(1, Math.round(17 / r)) !== 0) continue;
+          car.hits++;
+        }
+        // Keep the road and facades sparse so individual scan lines are legible.
+        else if (i % (box ? 6 : Math.max(1, Math.round(30 / r))) !== 0) continue;
+        const noise = Math.sin(i * 81.3 + k * 137.1) * 0.026;
+        points.push([
+          (r + noise) * dx,
+          (r + noise) * dy,
+          height * (1 - r / channels[k]),
+          i,
+          car ? 1 : 0,
+        ]);
+      }
+      const k = 11,
+        r = ranges[k];
+      rays.push([dx * r, dy * r, height * (1 - r / channels[k])]);
+    }
+    return { tracks, points, rays };
   }
   function pose([x, y, heading]) {
     const c = Math.cos(heading),
       s = Math.sin(heading);
     return (u, v, z = 0) => [x + u * c - v * s, y + u * s + v * c, z];
   }
-  function detection(path) {
+  function detection(path, strength) {
     const base = path(0);
     const local = pose(base);
     const visible = fade(...project(...local(0, 0, 0.85)));
     if (!visible) return;
     // Show raw returns at the edge, then the track and its forecast.
     const distance = Math.hypot(base[0], base[1]);
-    const alpha = visible * unit((19 - distance) / 3);
+    const alpha = visible * strength * unit((19 - distance) / 3);
     const confidence = unit((16 - distance) / 3);
     // Forecast in the current sensor frame, sampled at equal time intervals.
     for (let k = 1; k <= 13; k++) {
@@ -229,16 +302,9 @@ function createScene() {
       ].map(([u, v]) => local(u, v, z));
     const top = corners(1.92),
       bottom = corners(0.03);
-    stroke(bottom, orange, 1.3, alpha * 0.72);
-    stroke(top, orange, 1, alpha * 0.055, true);
-    ctx.fillStyle = ink;
-    for (const [u, v, z, a] of returns) {
-      const [px, py] = project(...local(u, v, z));
-      ctx.globalAlpha = a * visible;
-      ctx.fillRect(px, py, 1.26, 1.26);
-    }
-    for (let i = 0; i < 4; i++) stroke([top[i], bottom[i]], orange, 1.2, alpha);
-    stroke(top, orange, 1.55, alpha);
+    stroke(bottom, gray, 1, alpha * 0.52);
+    for (let i = 0; i < 4; i++) stroke([top[i], bottom[i]], gray, 1, alpha * 0.7);
+    stroke(top, gray, 1.25, alpha * 0.88);
   }
 
   function ego() {
@@ -351,7 +417,6 @@ function createScene() {
     ctx.fillStyle = 'white';
     ctx.fillRect(0, 0, 600, 440);
     const angle = t * TAU * 2 - 0.23;
-    const sweep = (x, y) => (angle - Math.atan2(y, x) + TAU) % TAU;
     // A five-second loop. The ego car advances 30 m and oncoming traffic
     // moves 60 m relative to it. Each path takes lookahead time in seconds.
     const vehicles = [];
@@ -371,61 +436,44 @@ function createScene() {
     ]);
     for (let i = -3; i <= 1; i++)
       vehicles.push((dt) => turn(47 * (t + i) + 9.4 * dt, 11 - 30 * (t + i)));
-    // Range to the closest obstacle in each angular bin, in the sensor frame.
-    const bins = 560;
-    const ranges = new Float32Array(bins).fill(24);
-    function obstacle(x, y) {
-      const index = (Math.round((Math.atan2(y, x) / TAU) * bins) + bins) % bins;
-      ranges[index] = Math.min(ranges[index], Math.hypot(x, y));
-    }
-    for (const path of vehicles) {
-      const local = pose(path(0));
-      for (const side of [-1, 1]) {
-        for (let i = -64; i <= 64; i++) {
-          obstacle(...local(2.2 * side, i / 64));
-          obstacle(...local((2.2 * i) / 64, side));
-        }
-      }
-    }
+    // The pre-built gray map does not depend on the current scan.
+    ctx.fillStyle = gray;
     for (const [wx, y, z, a, d] of map) {
       for (let block = -1; block <= 2; block++) {
         const x = wx + 30 * (block - t);
         if (Math.abs(x) > 28) continue;
-        if (z > 0.7 && z < 2.1) obstacle(x, y);
         const [u, v] = project(x, y, z);
         const f = fade(u, v);
         if (!f) continue;
-        const hit = unit(1 - sweep(x, y) * 2.5);
-        ctx.fillStyle = hit > 0.35 ? orange : ink;
-        ctx.globalAlpha = unit(a * (1 + hit)) * f * (y > 6 && z > 1 ? 0.56 : 1);
+        ctx.globalAlpha = a * f * (y > 6 && z > 1 ? 0.56 : 1);
         ctx.fillRect(u, v, d, d);
       }
     }
-    // Ground returns of beams at decreasing elevation angles.
-    for (const r of [2.8, 3.35, 3.95, 4.6, 5.4, 6.4, 7.6, 9, 10.65, 12.6, 15, 18, 22]) {
-      for (let i = 0; i < bins; i++) {
-        if (r > ranges[i] || i % Math.max(1, Math.round(15 / r)) !== 0) continue;
-        const phi = (i / bins) * TAU;
-        const x = r * Math.cos(phi),
-          y = r * Math.sin(phi);
-        const [u, v] = project(x, y);
-        const h = unit(1 - sweep(x, y) * 2);
-        ctx.fillStyle = h ? orange : ink;
-        ctx.globalAlpha = fade(u, v) * (0.32 + 0.68 * h);
-        ctx.fillRect(u, v, 1.27, 1.27);
+    const street = [];
+    for (const [x, y, length, width, top] of buildings) {
+      for (let block = -1; block <= 2; block++) {
+        const cx = x + 30 * (block - t);
+        if (Math.abs(cx) < 28) street.push(solid(cx, y, 0, length, width, 0, top));
       }
     }
-    // Slow the sweep down for illustration. End rays at the first return.
-    for (let i = 0; i < 45; i++) {
-      const index = (Math.round((angle / TAU) * bins) - i + bins) % bins;
-      const a = (index / bins) * TAU;
-      const r = Math.min(18, ranges[index]);
-      const hit = [r * Math.cos(a), r * Math.sin(a), ranges[index] < 18 ? 1 : 0];
-      const alpha = fade(...project(...hit)) * (1 - i / 45);
-      stroke([[0, 0, 2], hit], orange, i === 0 ? 1.4 : 0.75, alpha * (i === 0 ? 0.85 : 0.22));
-      spot(hit, 1.3, orange, alpha);
+    const { tracks, points, rays } = scan(vehicles, street);
+    const head = (Math.round((angle / TAU) * bins) + bins) % bins;
+    // Display a slowed sweep, ending each sample at an actual intersection.
+    for (let i = 0; i < 68; i++) {
+      const end = rays[(head - i + bins) % bins];
+      const alpha = fade(...project(...end)) * (1 - i / 68);
+      stroke([[0, 0, height], end], orange, i === 0 ? 1.15 : 0.66, alpha * (i === 0 ? 0.8 : 0.11));
     }
-    for (const path of vehicles) detection(path);
+    for (const { path, hits } of tracks) if (hits >= 4) detection(path, unit(hits / 28));
+    ctx.fillStyle = orange;
+    for (const [x, y, z, bin, car] of points) {
+      const [u, v] = project(x, y, z);
+      const age = ((head - bin + bins) % bins) / bins;
+      const flash = unit(1 - age * 10);
+      const size = car ? 1.48 : 1.28;
+      ctx.globalAlpha = fade(u, v) * (car ? 0.84 + 0.16 * flash : 0.38 + 0.62 * flash);
+      ctx.fillRect(u - size / 2, v - size / 2, size, size);
+    }
     ego();
     // Soften the edges as detections enter or leave the viewport.
     ctx.globalAlpha = 1;
