@@ -1,7 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#f44912" aria-label="VD">
-  <g fill="none" stroke="#f44912" stroke-linecap="round" stroke-width="3.8">
-    <path stroke-dasharray="0 4.705" d="M2 7 7.5 25 13 7"/>
-    <path stroke-dasharray="0 4.5" d="M19 7V25"/>
-    <path stroke-dasharray="0 4.61" d="M19 7H21A9 9 0 0 1 21 25H19"/>
+  <g id="v">
+    <circle cx="2" cy="7" r="1.9"/>
+    <circle cx="3.375" cy="11.5" r="1.9"/>
+    <circle cx="4.75" cy="16" r="1.9"/>
+    <circle cx="6.125" cy="20.5" r="1.9"/>
+    <circle cx="7.5" cy="25" r="1.9"/>
+    <circle cx="8.875" cy="20.5" r="1.9"/>
+    <circle cx="10.25" cy="16" r="1.9"/>
+    <circle cx="11.625" cy="11.5" r="1.9"/>
+    <circle cx="13" cy="7" r="1.9"/>
+  </g>
+  <g id="d">
+    <circle cx="19" cy="7" r="1.9"/>
+    <circle cx="19" cy="11.5" r="1.9"/>
+    <circle cx="19" cy="16" r="1.9"/>
+    <circle cx="19" cy="20.5" r="1.9"/>
+    <circle cx="19" cy="25" r="1.9"/>
+    <circle cx="23.6" cy="7.4" r="1.9"/>
+    <circle cx="27.5" cy="9.75" r="1.9"/>
+    <circle cx="29.7" cy="13.7" r="1.9"/>
+    <circle cx="29.7" cy="18.3" r="1.9"/>
+    <circle cx="27.5" cy="22.25" r="1.9"/>
+    <circle cx="23.6" cy="24.6" r="1.9"/>
   </g>
 </svg>

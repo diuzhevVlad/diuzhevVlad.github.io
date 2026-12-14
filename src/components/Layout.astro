@@ -27,7 +27,7 @@ const pdf = (import.meta.env.DEV ? './dist/' : '') + 'Vladislav-Diuzhev-' + lang
     />
     <link rel="canonical" href={new URL(canonical, Astro.site)} />
     <link rel="alternate" hreflang={ru ? 'en' : 'ru'} href={new URL(other, Astro.site)} />
-    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./favicon.svg?v=2" type="image/svg+xml" />
     <script is:inline>
       (() => {
         const root = document.documentElement;
