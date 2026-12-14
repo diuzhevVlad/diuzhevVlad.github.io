@@ -97,7 +97,7 @@ small {
 .eyebrow {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 18px;
   text-transform: uppercase;
   letter-spacing: 1px;
   color: var(--body);
@@ -155,6 +155,45 @@ h1 {
 }
 .email:hover {
   background: var(--link);
+}
+figcaption {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
+  margin-top: 12px;
+  color: var(--muted);
+  font: 12px/1.5 var(--mono);
+}
+figcaption span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+figcaption span::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--orange);
+}
+figcaption .ego::before {
+  background: var(--orange);
+  border-radius: 50%;
+}
+figcaption .forecast::before {
+  width: 19px;
+  height: 0;
+  border: none;
+  border-bottom: 3px dotted var(--orange);
+}
+@media (max-width: 470px) {
+  figcaption {
+    font-size: 10px;
+    gap: 12px;
+  }
+  figcaption span {
+    gap: 5px;
+  }
 }
 figure img {
   display: block;
@@ -294,8 +333,9 @@ footer a:last-child {
 }
 .portrait {
   display: block;
-  width: 82px;
-  height: 82px;
+  width: clamp(110px, 10vw, 130px);
+  aspect-ratio: 1;
+  flex-shrink: 0;
   border-radius: 50%;
   overflow: hidden;
 }
@@ -414,14 +454,14 @@ summary strong {
     padding: 6px 9px;
   }
   .identity img {
-    width: 24px;
+    width: 32px;
+    height: 32px;
   }
   .tools {
     gap: 4px;
   }
   .portrait {
-    width: 64px;
-    height: 64px;
+    width: clamp(86px, 25vw, 110px);
   }
   .hero {
     grid-template-columns: 100%;
@@ -504,7 +544,8 @@ summary strong {
     font-size: 12px;
   }
   .identity img {
-    display: none;
+    width: 26px;
+    height: 26px;
   }
   .tools .pdf span {
     display: none;

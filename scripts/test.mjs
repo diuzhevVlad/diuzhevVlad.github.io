@@ -22,7 +22,13 @@ try {
   await page.waitForSelector('html[data-theme="light"]');
   const scene = page.locator('figure img');
   await scene.evaluate((img) => img.decode());
-  assert((await scene.evaluate((img) => img.currentSrc)).endsWith('/junction.gif'));
+  assert((await scene.evaluate((img) => img.currentSrc)).endsWith('/junction.avif'));
+  assert.equal(await scene.getAttribute('src'), './junction.gif');
+  assert(await page.locator('.identity img').evaluate((img) => img.naturalWidth > 0));
+  assert.equal(await page.locator('figure figcaption span').count(), 3);
+  const firstFrame = await scene.screenshot();
+  await page.waitForTimeout(300);
+  assert(!firstFrame.equals(await scene.screenshot()), 'LiDAR scene must animate');
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
   await page.waitForFunction(() =>
     document.querySelector('figure img').currentSrc.endsWith('/junction.png'),
