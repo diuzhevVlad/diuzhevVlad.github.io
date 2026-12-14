@@ -221,7 +221,6 @@ function createScene() {
       );
     }
     const points = [];
-    const rays = [];
     for (let i = 0; i < bins; i++) {
       const [dx, dy] = directions[i];
       const ranges = channels.slice();
@@ -258,19 +257,10 @@ function createScene() {
         // Keep the road and facades sparse so individual scan lines are legible.
         else if (i % (box ? 6 : Math.max(1, Math.round(30 / r))) !== 0) continue;
         const noise = Math.sin(i * 81.3 + k * 137.1) * 0.026;
-        points.push([
-          (r + noise) * dx,
-          (r + noise) * dy,
-          height * (1 - r / channels[k]),
-          i,
-          car ? 1 : 0,
-        ]);
+        points.push([(r + noise) * dx, (r + noise) * dy, height * (1 - r / channels[k]), Boolean(car)]);
       }
-      const k = 11,
-        r = ranges[k];
-      rays.push([dx * r, dy * r, height * (1 - r / channels[k])]);
     }
-    return { tracks, points, rays };
+    return { tracks, points };
   }
   function pose([x, y, heading]) {
     const c = Math.cos(heading),
@@ -416,7 +406,6 @@ function createScene() {
     ctx.globalAlpha = 1;
     ctx.fillStyle = 'white';
     ctx.fillRect(0, 0, 600, 440);
-    const angle = t * TAU * 2 - 0.23;
     // A five-second loop. The ego car advances 30 m and oncoming traffic
     // moves 60 m relative to it. Each path takes lookahead time in seconds.
     const vehicles = [];
@@ -456,22 +445,13 @@ function createScene() {
         if (Math.abs(cx) < 28) street.push(solid(cx, y, 0, length, width, 0, top));
       }
     }
-    const { tracks, points, rays } = scan(vehicles, street);
-    const head = (Math.round((angle / TAU) * bins) + bins) % bins;
-    // Display a slowed sweep, ending each sample at an actual intersection.
-    for (let i = 0; i < 68; i++) {
-      const end = rays[(head - i + bins) % bins];
-      const alpha = fade(...project(...end)) * (1 - i / 68);
-      stroke([[0, 0, height], end], orange, i === 0 ? 1.15 : 0.66, alpha * (i === 0 ? 0.8 : 0.11));
-    }
+    const { tracks, points } = scan(vehicles, street);
     for (const { path, hits } of tracks) if (hits >= 4) detection(path, unit(hits / 28));
     ctx.fillStyle = orange;
-    for (const [x, y, z, bin, car] of points) {
+    for (const [x, y, z, car] of points) {
       const [u, v] = project(x, y, z);
-      const age = ((head - bin + bins) % bins) / bins;
-      const flash = unit(1 - age * 10);
       const size = car ? 1.48 : 1.28;
-      ctx.globalAlpha = fade(u, v) * (car ? 0.84 + 0.16 * flash : 0.38 + 0.62 * flash);
+      ctx.globalAlpha = fade(u, v) * (car ? 0.84 : 0.38);
       ctx.fillRect(u - size / 2, v - size / 2, size, size);
     }
     ego();
