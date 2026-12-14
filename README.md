@@ -8,6 +8,7 @@
 - [src/components/Resume.astro](src/components/Resume.astro) задаёт порядок блоков. Описание MC-DeTra находится в [шаблоне страницы проекта](src/pages/%5Bproject%5D.astro).
 - [public/site.css](public/site.css) отвечает за экран, [public/print.css](public/print.css) за печать. Для замены фотографии обновите `public/portrait.jpg` и проверьте обрезку в `.portrait img`.
 - Публикации добавляются вручную. Ссылка Google Scholar ведёт в профиль автора.
+- SVG в [src/icons](src/icons) встраиваются в HTML при сборке. Логотипы GitHub, Telegram, Google Scholar, DOI и arXiv взяты из [Simple Icons](https://github.com/simple-icons/simple-icons/tree/16.41.0) (CC0), знак Springer — из [Academicons](https://github.com/jpswalsh/academicons/blob/master/svg/springer.svg) ([SIL OFL 1.1](public/fonts/Academicons-LICENSE.txt)).
 
 ## Анимация
 

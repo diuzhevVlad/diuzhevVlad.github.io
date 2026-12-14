@@ -1,5 +1,8 @@
 ---
 import { contact, resume, type Language } from '../data/resume';
+import Arrow from '../icons/arrow.svg';
+import Download from '../icons/download.svg';
+import Mail from '../icons/mail.svg';
 interface Props {
   lang: Language;
   project?: boolean;
@@ -100,7 +103,7 @@ const pdf = (import.meta.env.DEV ? './dist/' : '') + 'Vladislav-Diuzhev-' + lang
           download
           aria-label={ru ? 'Скачать резюме в PDF' : 'Download CV as PDF'}
         >
-          PDF <span>↓</span>
+          <Download /> PDF
         </a>
       </div>
     </header>
@@ -108,8 +111,8 @@ const pdf = (import.meta.env.DEV ? './dist/' : '') + 'Vladislav-Diuzhev-' + lang
       <slot />
     </main>
     <footer>
-      <a href={'mailto:' + contact.email}>{contact.email}</a>
-      <a href="#top">{ru ? 'Наверх' : 'Top'} ↑</a>
+      <a href={'mailto:' + contact.email}><Mail /> {contact.email}</a>
+      <a href="#top">{ru ? 'Наверх' : 'Top'} <Arrow class="up" /></a>
     </footer>
   </body>
 </html>

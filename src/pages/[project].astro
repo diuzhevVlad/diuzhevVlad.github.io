@@ -1,6 +1,10 @@
 ---
 import Layout from '../components/Layout.astro';
 import { paper } from '../data/resume';
+import Arrow from '../icons/arrow.svg';
+import ArXiv from '../icons/arxiv.svg';
+import GitHub from '../icons/github.svg';
+import Springer from '../icons/springer.svg';
 
 export function getStaticPaths() {
   return ['mc-detra', 'mc-detra-ru', 'mc-detra-en'].map((project) => ({ params: { project } }));
@@ -10,16 +14,18 @@ const ru = Astro.params.project === 'mc-detra-ru';
 
 <Layout lang={ru ? 'ru' : 'en'} project>
   <article class="study">
-    <a href={ru ? 'ru.html#research' : 'index.html#research'}>← {ru ? 'Исследования' : 'Research'}</a>
+    <a href={ru ? 'ru.html#research' : 'index.html#research'}>
+      <Arrow /> {ru ? 'Исследования' : 'Research'}
+    </a>
     <h1>MC-DeTra</h1>
     <p lang="en">{paper.title}</p>
     <small>
       {paper.authors} · {paper.venue}
     </small>
     <div class="links">
-      <a href={paper.doi}>Springer ↗</a>
-      <a href={paper.preprint}>arXiv ↗</a>
-      <a href={paper.code}>GitHub ↗</a>
+      <a href={paper.doi}><Springer class="springer" /> Springer</a>
+      <a href={paper.preprint}><ArXiv /> arXiv</a>
+      <a href={paper.code}><GitHub /> GitHub</a>
     </div>
     {ru ? (
       <>
@@ -62,7 +68,7 @@ const ru = Astro.params.project === 'mc-detra-ru';
       </>
     )}
     <a class="demo" href={paper.code + '#qualitative-results'}>
-      {ru ? 'Посмотреть примеры прогнозов' : 'See example forecasts'} ↗
+      <GitHub /> {ru ? 'Посмотреть примеры прогнозов' : 'See example forecasts'}
     </a>
   </article>
 </Layout>

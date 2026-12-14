@@ -1,6 +1,13 @@
 ---
 import Layout from './Layout.astro';
 import { contact, paper, resume, type Language } from '../data/resume';
+import ArXiv from '../icons/arxiv.svg';
+import DOI from '../icons/doi.svg';
+import GitHub from '../icons/github.svg';
+import Scholar from '../icons/googlescholar.svg';
+import Mail from '../icons/mail.svg';
+import Project from '../icons/project.svg';
+import Telegram from '../icons/telegram.svg';
 interface Props {
   lang: Language;
 }
@@ -27,10 +34,10 @@ const article = ru ? 'mc-detra-ru.html' : 'mc-detra.html';
       <small class="stack">{cv.stack.join(' · ')}</small>
       <div class="contacts">
         <a class="email" href={'mailto:' + contact.email}>
-          {ru ? 'Написать' : 'Email me'}
+          <Mail /> {ru ? 'Написать' : 'Email me'}
         </a>
-        <a href={contact.github}>GitHub</a>
-        <a href={contact.telegram}>Telegram</a>
+        <a href={contact.github}><GitHub /> GitHub</a>
+        <a href={contact.telegram}><Telegram /> Telegram</a>
       </div>
       <div class="print-only">
         <a href={'mailto:' + contact.email}>{contact.email}</a>
@@ -76,7 +83,7 @@ const article = ru ? 'mc-detra-ru.html' : 'mc-detra.html';
   <section id="research">
     <div class="heading">
       <h2>{ru ? 'Исследования' : 'Research'}</h2>
-      <a href={contact.scholar}>Google Scholar ↗</a>
+      <a href={contact.scholar}><Scholar /> Google Scholar</a>
     </div>
     <article class="entry">
       <small>{paper.venue}</small>
@@ -86,10 +93,10 @@ const article = ru ? 'mc-detra-ru.html' : 'mc-detra.html';
         </strong>
         <p>{paper.authors}</p>
         <div class="links">
-          <a href={article}>{ru ? 'О проекте' : 'Project overview'} →</a>
-          <a href={paper.doi}>DOI ↗</a>
-          <a href={paper.preprint}>arXiv ↗</a>
-          <a href={paper.code}>GitHub ↗</a>
+          <a href={article}><Project /> {ru ? 'О проекте' : 'Project overview'}</a>
+          <a href={paper.doi}><DOI /> DOI</a>
+          <a href={paper.preprint}><ArXiv /> arXiv</a>
+          <a href={paper.code}><GitHub /> GitHub</a>
         </div>
       </div>
     </article>

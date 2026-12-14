@@ -49,6 +49,7 @@ try {
     assert(await page.locator('.portrait img').evaluate((img) => img.naturalWidth > 0));
     assert.equal(await page.locator('.affiliations').textContent(), 'MIRAI · MIPT');
     assert.equal(await page.locator('#remove-cars').count(), 0);
+    await checkLinkIcons('.contacts a, #research .heading a, #research .links a, footer a, .pdf');
     for (const row of await page.locator('summary').all()) await row.click();
     assert.equal(await page.locator('details[open]').count(), 3);
     await checkLayout();
@@ -59,6 +60,7 @@ try {
     if (lang === 'ru') assert(pdf.equals(await readFile('dist/assets/pdf/VladislavDiuzhev_resume.pdf')));
     await page.locator('#research .links a').first().click();
     await page.waitForSelector('.study');
+    await checkLinkIcons('.study a');
     assert.equal(await page.locator('html').getAttribute('lang'), lang);
     await page.locator('#language').click();
     await page.waitForSelector('html[lang="' + (lang === 'ru' ? 'en' : 'ru') + '"] .study');
@@ -74,6 +76,17 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log('Both languages, themes, layouts, links and downloads passed.');
+  async function checkLinkIcons(selector) {
+    const links = page.locator(selector);
+    assert((await links.count()) > 0);
+    for (const link of await links.all()) {
+      assert((await link.innerText()).trim(), 'Icon links need a text label');
+      assert(await link.locator('svg[aria-hidden="true"]').isVisible(), await link.getAttribute('href'));
+    }
+    await page.emulateMedia({ media: 'print' });
+    assert.equal(await page.locator('a svg:visible').count(), 0);
+    await page.emulateMedia({ media: 'screen' });
+  }
   async function checkLayout() {
     await page.evaluate(() => document.fonts.ready);
     for (const width of [320, 375, 390, 768, 845, 1024, 1440]) {
