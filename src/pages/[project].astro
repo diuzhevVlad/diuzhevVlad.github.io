@@ -1,0 +1,68 @@
+---
+import Layout from '../components/Layout.astro';
+import { paper } from '../data/resume';
+
+export function getStaticPaths() {
+  return ['mc-detra', 'mc-detra-en'].map((project) => ({ params: { project } }));
+}
+const ru = Astro.params.project === 'mc-detra';
+---
+
+<Layout lang={ru ? 'ru' : 'en'} project>
+  <article class="study">
+    <a href={ru ? 'index.html#research' : 'en.html#research'}>← {ru ? 'Исследования' : 'Research'}</a>
+    <h1>MC-DeTra</h1>
+    <p lang="en">{paper.title}</p>
+    <small>
+      {paper.authors} · {paper.venue}
+    </small>
+    <div class="links">
+      <a href={paper.doi}>Springer ↗</a>
+      <a href={paper.preprint}>arXiv ↗</a>
+      <a href={paper.code}>GitHub ↗</a>
+    </div>
+    {ru ? (
+      <>
+        <h2>Куда поедет машина?</h2>
+        <p>
+          На перекрёстке мало определить положение соседнего автомобиля. Чтобы спрогнозировать его
+          траекторию, важно знать, как он двигался до этого и что делают другие участники движения.
+        </p>
+        <h2>Как устроена модель</h2>
+        <p>
+          Мы воспроизвели DeTra и добавили три задачи на этапе обучения. Модель восстанавливает прошлое
+          движение каждого объекта, оценивает занятость пространства вокруг него и согласует направление
+          автомобиля с прогнозом его траектории.
+        </p>
+        <h2>Что изменилось</h2>
+        <p>
+          На данных Waymo модель точнее прогнозировала траектории движущихся объектов в окружении других
+          участников движения. Дополнительные задачи нужны только при обучении, поэтому время работы
+          модели при прогнозировании не увеличилось.
+        </p>
+      </>
+    ) : (
+      <>
+        <h2>Where will the car go?</h2>
+        <p>
+          At an intersection, a vehicle’s position tells only part of the story. Its recent motion and
+          the behavior of nearby drivers help predict where it will go next.
+        </p>
+        <h2>How the model works</h2>
+        <p>
+          We reproduced DeTra and added three training objectives. The model reconstructs each vehicle’s
+          past motion, estimates occupancy and flow in the surrounding scene, and aligns vehicle heading
+          with the predicted direction of travel.
+        </p>
+        <h2>Results</h2>
+        <p>
+          On the Waymo Open Dataset, MC-DeTra improved forecasts for moving actors in traffic. The
+          auxiliary tasks are used only during training, so they add no inference latency.
+        </p>
+      </>
+    )}
+    <a class="demo" href={paper.code + '#qualitative-results'}>
+      {ru ? 'Посмотреть примеры прогнозов' : 'See example forecasts'} ↗
+    </a>
+  </article>
+</Layout>

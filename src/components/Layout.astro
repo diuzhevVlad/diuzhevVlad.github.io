@@ -1,0 +1,114 @@
+---
+import { contact, resume, type Language } from '../data/resume';
+interface Props {
+  lang: Language;
+  project?: boolean;
+}
+const { lang, project = false } = Astro.props;
+const cv = resume(lang);
+const ru = lang === 'ru';
+const home = ru ? 'index.html' : 'en.html';
+const other = project ? (ru ? 'mc-detra-en.html' : 'mc-detra.html') : ru ? 'en.html' : 'index.html';
+const prefix = project ? home : '';
+const title = project ? 'MC-DeTra' : cv.role;
+const pdf = (import.meta.env.DEV ? './dist/' : '') + 'Vladislav-Diuzhev-' + lang + '.pdf';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{cv.name} — {title}</title>
+    <meta
+      name="description"
+      content={project ? 'MC-DeTra · Vladislav Diuzhev, Dmitry Yudin · AIST 2026' : cv.bio}
+    />
+    <link rel="alternate" hreflang={ru ? 'en' : 'ru'} href={new URL(other, Astro.site)} />
+    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const preference = matchMedia('(prefers-color-scheme: dark)');
+        let choice;
+        try {
+          choice = localStorage.getItem('theme');
+        } catch {}
+        function apply() {
+          root.dataset.theme = choice || (preference.matches ? 'dark' : 'light');
+          document
+            .querySelector('#theme')
+            ?.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+          document.dispatchEvent(new Event('themechange'));
+        }
+        apply();
+        preference.addEventListener('change', apply);
+        document.addEventListener('DOMContentLoaded', () => {
+          const button = document.querySelector('#theme');
+          button.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+          button.onclick = () => {
+            choice = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            try {
+              localStorage.setItem('theme', choice);
+            } catch {}
+            apply();
+          };
+          const language = document.querySelector('#language');
+          language.onclick = () => {
+            language.hash = location.hash;
+          };
+        });
+      })();
+    </script>
+    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./print.css" media="print" />
+  </head>
+  <body>
+    <header id="top">
+      <a class="identity" href={project ? home : '#top'}>
+        <img width="30" height="30" src="./mark.svg" alt="" />
+        diuzhevVlad
+      </a>
+      <nav>
+        <a href={prefix + '#projects'}>{ru ? 'Проекты' : 'Projects'}</a>
+        <a href={prefix + '#research'}>{ru ? 'Исследования' : 'Research'}</a>
+        <a href={prefix + '#work'}>{ru ? 'Опыт' : 'Experience'}</a>
+      </nav>
+      <div class="tools">
+        <a id="language" lang={ru ? 'en' : 'ru'} aria-label={ru ? 'English' : 'Русский'} href={other}>
+          {ru ? 'EN' : 'RU'}
+        </a>
+        <button id="theme" type="button" aria-label={ru ? 'Тёмная тема' : 'Dark theme'}>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            aria-hidden="true"
+          >
+            <path class="moon" d="M20.8 13A9 9 0 1 1 11 3a7 7 0 0 0 9.8 10Z" />
+            <g class="sun">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+            </g>
+          </svg>
+        </button>
+        <a
+          class="pdf"
+          href={pdf}
+          download
+          aria-label={ru ? 'Скачать резюме в PDF' : 'Download CV as PDF'}
+        >
+          PDF <span>↓</span>
+        </a>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <a href={'mailto:' + contact.email}>{contact.email}</a>
+      <a href="#top">{ru ? 'Наверх' : 'Top'} ↑</a>
+    </footer>
+  </body>
+</html>

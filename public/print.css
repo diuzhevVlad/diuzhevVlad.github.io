@@ -1,0 +1,176 @@
+@page {
+  size: A4;
+  margin: 13mm 15mm;
+}
+:root,
+:root[data-theme='dark'] {
+  color-scheme: light;
+  --ink: #151515;
+  --muted: #363636;
+  --body: #222;
+  --paper: #fff;
+  --line: #aaa;
+}
+body {
+  max-width: none;
+  padding: 0;
+  font:
+    10pt/1.3 Arial,
+    sans-serif;
+}
+header,
+footer,
+.contacts,
+figure,
+.portrait,
+.heading a,
+.links a:first-child,
+summary:after,
+summary small:first-child {
+  display: none;
+}
+main {
+  display: flex;
+  flex-direction: column;
+}
+.hero {
+  display: block;
+  padding: 0;
+}
+.intro {
+  display: flex;
+  flex-direction: column;
+}
+h1 {
+  order: -1;
+  max-width: none;
+  font-size: 24pt;
+  margin: 0 0 4pt;
+  letter-spacing: -0.035em;
+}
+.affiliations {
+  display: inline;
+  margin-left: 6pt;
+  font: normal 11pt Arial, sans-serif;
+  letter-spacing: 0;
+}
+.eyebrow {
+  font:
+    600 12pt Arial,
+    sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.print-only {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12pt;
+  order: -1;
+  margin-bottom: 8pt;
+}
+.print-only a,
+.links a {
+  text-decoration: underline;
+  text-underline-offset: 1pt;
+}
+.intro p,
+.entry p,
+details p {
+  font: inherit;
+  max-width: none;
+  margin: 2pt 0 0;
+  letter-spacing: 0;
+}
+.stack {
+  font:
+    bold 10pt Arial,
+    sans-serif;
+  margin: 4pt 0 0;
+}
+#work {
+  order: 1;
+}
+#research {
+  order: 2;
+}
+#projects {
+  order: 3;
+}
+#education {
+  order: 4;
+}
+section {
+  padding: 0;
+  margin-top: 9pt;
+  border: none;
+}
+h2 {
+  font-size: 13pt;
+  letter-spacing: -0.02em;
+  margin: 0;
+  padding-bottom: 3pt;
+  border-bottom: 1px solid #888;
+  break-after: avoid;
+}
+.heading {
+  display: block;
+  margin: 0;
+}
+.entry,
+.entry + .entry,
+details,
+details + details {
+  padding: 5pt 0 0;
+  border: none;
+  break-inside: avoid;
+}
+.entry {
+  grid-template-columns: 21% 1fr;
+}
+small {
+  font:
+    9.5pt Arial,
+    sans-serif;
+}
+strong,
+summary strong {
+  font:
+    bold 10.5pt/1.2 Arial,
+    sans-serif;
+  letter-spacing: 0;
+  padding: 0;
+}
+.entry p {
+  margin: 1pt 0 0;
+}
+.links {
+  display: inline-flex;
+  font-size: 9pt;
+  gap: 9pt;
+  margin: 0 0 0 8pt;
+}
+#research .entry:first-of-type p,
+#education .entry p {
+  display: inline;
+}
+#education .entry p:before {
+  content: ' — ';
+}
+#research .entry:first-of-type strong {
+  display: block;
+}
+details::details-content {
+  content-visibility: visible;
+}
+summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8pt;
+  padding: 0;
+}
+.study {
+  margin: 0;
+}
+.study p {
+  font-size: 11pt;
+}

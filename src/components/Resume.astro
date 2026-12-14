@@ -1,0 +1,135 @@
+---
+import Layout from './Layout.astro';
+import { contact, paper, resume, type Language } from '../data/resume';
+interface Props {
+  lang: Language;
+}
+const { lang } = Astro.props;
+const ru = lang === 'ru';
+const cv = resume(lang);
+const article = ru ? 'mc-detra.html' : 'mc-detra-en.html';
+---
+
+<Layout lang={lang}>
+  <div class="hero">
+    <div class="intro">
+      <div class="eyebrow" lang="en">
+        <span class="portrait">
+          <img src="./portrait.jpg" width="640" height="640" alt="" />
+        </span>
+        <div>
+          {cv.role}
+          <span class="affiliations">{cv.affiliations.join(' · ')}</span>
+        </div>
+      </div>
+      <h1>{cv.name}</h1>
+      <p>{cv.bio}</p>
+      <small class="stack">{cv.stack.join(' · ')}</small>
+      <div class="contacts">
+        <a class="email" href={'mailto:' + contact.email}>
+          {ru ? 'Написать' : 'Email me'}
+        </a>
+        <a href={contact.github}>GitHub</a>
+        <a href={contact.telegram}>Telegram</a>
+      </div>
+      <div class="print-only">
+        <a href={'mailto:' + contact.email}>{contact.email}</a>
+        <a href={contact.github}>{contact.github.replace('https://', '')}</a>
+        <a href={contact.telegram}>{contact.telegram.replace('https://', '')}</a>
+        <a href={contact.scholar}>Google Scholar</a>
+        <a href={Astro.site}>{ru ? 'Сайт' : 'Website'}</a>
+      </div>
+    </div>
+    <figure>
+      <canvas
+        width="1800"
+        height="1320"
+        role="img"
+        aria-label={
+          ru
+            ? 'Модель перекрёстка в виде облака точек. Машины выделены оранжевым.'
+            : 'Simulated point cloud of a junction with cars shown in orange.'
+        }
+      ></canvas>
+      <figcaption>
+        <span>{ru ? 'Лидарная карта · демо' : 'LiDAR map · demo'}</span>
+        <label>
+          <input id="remove-cars" type="checkbox" role="switch" />
+          {ru ? 'Убрать машины' : 'Hide cars'}
+        </label>
+      </figcaption>
+    </figure>
+    <script is:inline src="./map.js" defer></script>
+  </div>
+  <section id="projects">
+    <h2>{ru ? 'Избранные проекты' : 'Selected projects'}</h2>
+    {cv.projects.map((project, i) => (
+      <details>
+        <summary>
+          <small>{String(i + 1).padStart(2, '0')}</small>
+          <strong>{project.title}</strong>
+          <small>{project.tag}</small>
+        </summary>
+        <p>{project.description}</p>
+      </details>
+    ))}
+  </section>
+  <section id="research">
+    <div class="heading">
+      <h2>{ru ? 'Исследования' : 'Research'}</h2>
+      <a href={contact.scholar}>Google Scholar ↗</a>
+    </div>
+    <article class="entry">
+      <small>{paper.venue}</small>
+      <div>
+        <strong lang="en">
+          <a href={paper.doi}>{paper.title}</a>
+        </strong>
+        <p>{paper.authors}</p>
+        <div class="links">
+          <a href={article}>{ru ? 'О проекте' : 'Project overview'} →</a>
+          <a href={paper.doi}>DOI ↗</a>
+          <a href={paper.preprint}>arXiv ↗</a>
+          <a href={paper.code}>GitHub ↗</a>
+        </div>
+      </div>
+    </article>
+    {cv.talks.map((talk) => (
+      <article class="entry talk">
+        <small>{talk.year}</small>
+        <div>
+          <strong>{talk.title}</strong>
+          <p>{talk.text}</p>
+        </div>
+      </article>
+    ))}
+  </section>
+  <section id="work">
+    <h2>{ru ? 'Опыт работы' : 'Experience'}</h2>
+    {cv.jobs.map((job) => (
+      <article class="entry">
+        <small>{job.dates}</small>
+        <div>
+          <strong>{job.title}</strong>
+          <p>{job.text}</p>
+        </div>
+      </article>
+    ))}
+  </section>
+  <section id="education">
+    <h2>{ru ? 'Образование' : 'Education'}</h2>
+    {cv.education.map((item) => (
+      <article class="entry">
+        <small>{item.dates}</small>
+        <div>
+          <strong>{item.title}</strong>
+          <p>{item.text}</p>
+        </div>
+      </article>
+    ))}
+    <div class="entry">
+      <small>{ru ? 'Языки' : 'Languages'}</small>
+      <div>{cv.languages}</div>
+    </div>
+  </section>
+</Layout>
